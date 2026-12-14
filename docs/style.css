@@ -1,0 +1,276 @@
+body {
+    margin: 0;
+    padding: 30px 15px;
+    background-color: #313338;
+    font-family: Arial, sans-serif;
+    color: #dbdee1;
+}
+
+/* The wave pattern - no image file needed. */
+body::before {
+    content: "";
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80'%3E%3Cpath d='M 0 40 Q 30 10 60 40 T 120 40' fill='none' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='2'/%3E%3Cpath d='M 0 60 Q 30 30 60 60 T 120 60' fill='none' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='2'/%3E%3Cpath d='M 0 20 Q 30 -10 60 20 T 120 20' fill='none' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='2'/%3E%3C/svg%3E");
+    background-size: 120px 80px;
+    transform: rotate(-35deg);
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* Shared card styles */
+.header, .instructions, .converter, .google-calendar, footer {
+    background-color: #1e1f22;
+    border: 2px solid #3f4147;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    padding: 30px;
+    margin-bottom: 25px;
+    box-sizing: border-box;
+}
+
+/* Header */
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 40px;
+    color: #f2f3f5;
+}
+
+.header p {
+    margin: 10px 0 0 0;
+    font-size: 20px;
+    color: #b5bac1;
+}
+
+/* Instructions and steps */
+.instructions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.instructions h2, .converter h2, .google-calendar h2 {
+    margin: 0 0 15px 0;
+    font-size: 28px;
+    color: #f2f3f5;
+    width: 100%;
+}
+
+.instructions > p {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    color: #b5bac1;
+}
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 25px;
+}
+
+.step {
+    width: 100%;
+}
+
+.step h3 {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    color: #f2f3f5;
+}
+
+.step p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+/* Image */
+.step2-image {
+    width: 100%;
+    max-width: 800px;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid #3f4147;
+    margin: 15px 0;
+    display: block;
+}
+
+/* Links */
+a {
+    color: #00a8fc;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: #5bc7ff;
+    text-decoration: underline;
+}
+
+/* Converter form */
+.converter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: 800px;
+}
+
+form label {
+    font-size: 18px;
+    font-weight: bold;
+    color: #f2f3f5;
+    margin-bottom: -5px;
+}
+
+form textarea, form input[type="date"] {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+    color: #dbdee1;
+    background-color: #313338;
+    border: 2px solid #3f4147;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+form textarea {
+    height: 200px;
+    resize: vertical;
+}
+
+form textarea:focus, form input[type="date"]:focus {
+    outline: none;
+    border-color: #00a8fc;
+}
+
+/* Button */
+form button {
+    background-color: #5865f2;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    margin-top: 10px;
+}
+
+form button:hover {
+    background-color: #4752c4;
+}
+
+form button:active {
+    background-color: #3c45a5;
+    transform: scale(0.98);
+}
+
+form button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+/* Conversion status */
+.status-message {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.status-message.success,
+.status-message.error {
+    display: block;
+}
+
+.status-message.success {
+    color: #a6e3a1;
+    background-color: rgba(46, 160, 67, 0.14);
+    border: 1px solid rgba(46, 160, 67, 0.45);
+}
+
+.status-message.error {
+    color: #ffb4ab;
+    background-color: rgba(218, 54, 51, 0.14);
+    border: 1px solid rgba(218, 54, 51, 0.45);
+}
+
+/* Google Calendar section */
+.google-calendar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.google-calendar > p {
+    margin: 0 0 25px 0;
+    font-size: 18px;
+    color: #b5bac1;
+}
+
+.import-steps {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 20px;
+}
+
+.import-step {
+    width: 100%;
+}
+
+.import-step h3 {
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    color: #f2f3f5;
+}
+
+.import-step p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+footer p {
+    font-size: 16px;
+    color: #949ba4;
+    margin: 0;
+}
