@@ -1,75 +1,54 @@
-NTU Timetable Converter
+# NTU Timetable Converter
 
-This is a personal project created with the help of AI tools. It is a Python-based web application that converts the NTU registered course timetable into an .ics file that can be imported into Google Calendar.
+A personal project created with the help of AI tools.
 
-Installation
+This is a Python-based web application that converts NTU Registered Courses timetables into `.ics` files, which can be imported into Google Calendar.
 
-Clone this repository:
+## Installation
 
+### 1. Clone this repository
+
+```bash
 git clone https://github.com/HWZ9/NTU-TImetable-Converter.git
+```
 
-Navigate into the project directory:
+### 2. Navigate into the project directory
 
+```bash
 cd NTU-TImetable-Converter
+```
 
-Create and activate a virtual environment (recommended):
+### 3. Create and activate a virtual environment (recommended)
 
+```bash
 python -m venv .venv
+```
 
-On Windows:
+On Windows, activate it using:
 
+```bash
 .venv\Scripts\activate
+```
 
-Install the required dependencies:
+### 4. Install the required dependencies
 
+```bash
 pip install -r requirements.txt
+```
 
-Running the Application
+## Running the Application
 
-Start the Flask application:
+### 1. Start the Flask application
 
+```bash
 python app.py
+```
 
-Open your browser and visit:
+### 2. Open your browser
 
+Visit the following address:
+
+```text
 http://127.0.0.1:5000
+```
 
-How to Use
-
-Open the NTU Registered Courses page.
-
-Copy your registered timetable information.
-
-Paste the copied information into the timetable converter.
-
-Select the Monday of Week 1 for your semester.
-
-Click the convert button to download the .ics file.
-
-Import the downloaded .ics file into Google Calendar.
-
-Importing into Google Calendar
-
-Open Google Calendar.
-
-Create a new calendar for your semester.
-
-Go to Settings and select Import & export.
-
-Under Import, select the downloaded .ics file.
-
-Choose the calendar you created and click Import.
-
-Project Structure
-
-timetable2calendar/
-├── app.py
-├── parser.py
-├── calendar_generator.py
-├── ics_exporter.py
-├── requirements.txt
-├── templates/
-│   └── index.html
-└── static/
-    ├── style.css
-    └── images/
