@@ -1,0 +1,53 @@
+	Course	Title	AU	Course
+Type	S/U Grade option	GER
+Type	Index
+Number	Status	Choice	Class
+Type	Group	Day	Time	Venue	Remark	Exam
+	CC0015	Health & Wellbeing	2	Core	 	ICC	83523	Registered	 	Tut	T023	Tue	1630to1820	ONLINE	Teaching Wk10	Not Applicable
+ 	 	 	 	 	 	 	 	 	 	Tut	T023	Tue	1630to1820	LHS-TR+30
+[Tutorial Room + 30 (The Hive)]	Teaching Wk1-4,6,7,9,11,12
+	HW0218	Communication Across The Sci	2	Core	 	ICC	18319	Registered	 	Tut	GP9	Tue	1130to1320	CSKL9
+[Communication Skills Lab 9]	Teaching Wk2-13	Not Applicable
+	NH0003	Ethics & Soc In A Changing Wld	2	Core	 	ICC	46036	Registered	 	Tut	T006	Thu	1930to2120	ONLINE	Teaching Wk10	Not Applicable
+ 	 	 	 	 	 	 	 	 	 	Tut	T006	Thu	1930to2120	LHN-TR+11
+[Tutorial Room + 11 (The Arc)]	Teaching Wk2-9,11,12
+	SC1002	Ai Foundation	2	Core	 	PSC	10046	Registered	 	Lec/Stu	LE2	Wed	1130to1220	LT28
+[LT28 (SS)]	Teaching Wk13	Not Applicable
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	LE2	Wed	1130to1220	ONLINE	Teaching Wk10
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	LE2	Wed	1130to1220	LKC-LT
+[Lee Kong Chian LT / LKC LT (SS)]	Teaching Wk13
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	LE2	Wed	1130to1220	LT2A
+[LT2A (NS)]	Teaching Wk1-6,8,9,11,12
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS2	Thu	1230to1320	HWLAB2	Teaching Wk1-13
+ 	 	 	 	 	 	 	 	 	 	Lab	TAIS2	Thu	1330to1420	HWLAB2	Teaching Wk1-13
+	SC1305	Linear Algebra	3	Core	 	TAIS	10004	Registered	 	Lec/Stu	TAIS1	Thu	1030to1220	TAISPSPACE	Teaching Wk1-9,11-13	28-Apr-2027 1700to1900 hrs
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	TAIS1	Thu	1030to1220	ONLINE	Teaching Wk10
+	SC1315	Artificial Intelligence	3	Core	 	TAIS	10003	Registered	 	Tut	TAIS1	Fri	1630to1820	LHS-TR+47
+[Tutorial Room + 47 (The Hive)]	Teaching Wk11	Not Applicable
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	SCL1	Wed	1830to2020	LHS-TR+47
+[Tutorial Room + 47 (The Hive)]	Teaching Wk3,7
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS1	Wed	1830to2020	LT14
+[LT14 (NS)]	Teaching Wk9
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS1	Tue	1830to2020	LHN-TR+04
+[Tutorial Room + 4 (The Arc)]	Teaching Wk11,12
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS1	Wed	1830to2020	CCDSLAB	Teaching Wk13
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS1	Wed	1830to2020	LHS-TR+47
+[Tutorial Room + 47 (The Hive)]	Teaching Wk11,12
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	SCL1	Tue	1830to2020	LHN-TR+04
+[Tutorial Room + 4 (The Arc)]	Teaching Wk3,4,7,8
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS1	Mon	1830to2020	LHS-TR+53
+[Tutorial Room + 53 (The Hive)]	Teaching Wk11,12
+	SC2500	Probability & Statistics	4	Core	 	 	10005	Registered	 	Lec/Stu	SCL1	Mon	0930to1120	LHN-TR+36
+[Tutorial Room + 36 (The Arc)]	Teaching Wk1-9,11-13	03-May-2027 0900to1100 hrs
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	SCL1	Mon	0930to1120	ONLINE	Teaching Wk10
+ 	 	 	 	 	 	 	 	 	 	Sem	TAIS1	Wed	1330to1520	LHN-TR+36
+[Tutorial Room + 36 (The Arc)]	Teaching Wk2-9,11-13
+ 	 	 	 	 	 	 	 	 	 	Sem	TAIS1	Wed	1330to1520	ONLINE	Teaching Wk10
+	SC3021	Data Science Fundamentals	3	Core	 	 	10230	Registered	 	Tut	TAIS1	Mon	1130to1220	TR+8
+[Tutorial Room + 8 (NS)]	Teaching Wk2-9,11-13	Not Applicable
+ 	 	 	 	 	 	 	 	 	 	Tut	TAIS1	Mon	1130to1220	ONLINE	Teaching Wk10
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	SCL1	Fri	1330to1520	LT1
+[LT1 (NS)]	Teaching Wk1-9,11-13
+ 	 	 	 	 	 	 	 	 	 	Lec/Stu	SCL1	Fri	1330to1520	ONLINE	Teaching Wk10
+ 	 	 	 	 	 	 	 	 	 	Lab	TAIS1	Tue	1430to1620	HWLAB2	Teaching Wk1-13
+Total AU Registered	21.0
