@@ -7,93 +7,135 @@
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
+
 <body>
-    <div class="container">
-        <header class="header">
-            <h1><strong>NTU Timetable Converter</strong></h1>
-            <p>Convert your registered courses into a calendar file.</p>
-        </header>
+    <header>
+    <h1><strong>NTU Timetable Converter</strong></h1>
+    <p class="subtitle">Turn your STARS timetable into an importable calendar file</p>
+    </header>
 
-        <section class="instructions">
-            <h2>How to use this converter</h2>
-            <p>Follow these steps to copy your registered courses.</p>
-            <div class="steps">
-                <div class="step">
-                    <h3>Step 1: Open your NTU Registered Courses</h3>
-                    <p>
-                        Visit
-                        <a href="https://wish.wis.ntu.edu.sg/pls/webexe/ldap_login.login?w_url=https://wish.wis.ntu.edu.sg/pls/webexe/aus_stars_planner.main"
-                           target="_blank" rel="noopener noreferrer">NTU website</a>
-                        and select Plan/Registration to view your course timetable.
-                    </p>
-                </div>
-                <div class="step">
-                    <h3>Step 2: Copy your timetable</h3>
-                    <img class="step2-image"
-                         src="images/timetable_highlight.png"
-                         alt="Selecting and copying timetable data">
-                    <p>Select and copy the timetable information from the page.</p>
-                </div>
+    <main>
+        <div class="Converter">
+            <h2>
+                Generate your calendar
+            </h2>
+                <form method="POST">
+                    <label for="timetable">
+                        Paste your registered courses here
+                    </label>
+
+                    <textarea 
+                        id = "timetable"
+                        name = "timetable"
+                        placeholder="Paste your NTU timetable here..."
+                        required
+                    ></textarea>
+
+                    <label for="start_date">
+                        Select the Monday of Week 1
+                    </label>
+
+                    <input 
+                        type="date"
+                        id = "start_date"
+                        name = "start_date"
+                        required
+                    >
+
+                    <button type="submit">
+                        Convert to .ics file
+                    </button>
+                </form>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+
+    </main>
+
+    <section class="Instructions">
+        <h2>How to use this converter</h2>
+        <div class="steps">
+            <!--Step 1-->
+            <h3>Step 1: Open your NTU Registered courses under Plan/Registration</h3>
+            <p>
+                Visit
+                <a href="https://wish.wis.ntu.edu.sg/pls/webexe/ldap_login.login?w_url=https://wish.wis.ntu.edu.sg/pls/webexe/aus_stars_planner.main" target="_blank" rel="noopener noreferrer">NTU Stars Planner</a> 
+                <!-- Remove the link between new webpage and miine to increase security-->
+                and select Plan/Registration to view all your registered mods.
+            </p>
+            <!--Step 2-->
+            <h3>Step 2: Copy your timetable</h3>
+            <p>Select and copy the information from the page</p>
+            <img class="step2_image"
+                src = "./images/timetable_highlight.png" alt="Highlight the whole table">
+        </div>
+    </section>
+
+    <section class="Importing to Google Calendar">
+        <h2>How to import to Google Calendar</h2>
+        <div class="import-steps">
+
+                
+            <div class="import-step">
+                <!--Step 1-->
+                <h3>Step 1: Open Google Calendar Settings</h3>
+                <p>
+                    Open Google Calendar and click the Settings
+                        gear icon at the top right corner.
+                    Then select Settings.
+                </p>
+
+
+                <!--Step 2-->
+                <h3>Step 2: Create a New Calendar</h3>
+                <p>
+                    Under the "Add calendar" section on the left,
+                    select "Create new calendar".
+                    Give your calendar a name and click Create calendar.
+                </p>
+
+                <!--Step 3-->
+                <h3>Step 3: Import Your Timetable</h3>
+                <p>
+                    Go back to Settings and select "Import & export".
+                    Under Import, upload the downloaded
+                    <strong>ntu_calendar.ics</strong> file.
+                </p>
+
+                <!--Step 4-->
+                <h3>Step 4: Select Your New Calendar</h3>
+                <p>
+                    Choose the new calendar you created as the
+                    destination for your timetable, then click Import.
+                </p>
+                <img class="import_image"
+                    src = "./images/convert_img_guide.png" alt="Steps to import your ics file to Google Calendar" >
             </div>
-        </section>
 
-        <section class="converter">
-            <h2>Generate your calendar</h2>
-            <form id="timetable-form">
-                <label for="timetable">Paste your registered courses</label>
-                <textarea
-                    id="timetable"
-                    name="timetable"
-                    placeholder="Paste your NTU timetable here..."
-                    required
-                ></textarea>
+        </div>
 
-                <label for="start_date">Select the Monday of Week 1</label>
-                <input type="date" id="start_date" name="start_date" required>
+    </section>
 
-                <button type="submit" id="convert-button">Convert to Calendar</button>
-                <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
-            </form>
-        </section>
+    <section class="FAQ">
+        <h2>FAQ / Notes</h2>
+        <details>
+            <summary>How accurate is the converter? Should I check the result?</summary>
+            <p><strong>Yes, please check the output.</strong>The converter might make mistakes if the format copied is different. Open your calendar after importing and spot-check. Hopefully it works</p>
+        </details>
 
-        <section class="google-calendar">
-            <h2>How to Import to Google Calendar</h2>
-            <p>Follow these steps to import your timetable into Google Calendar.</p>
-            <div class="import-steps">
-                <div class="import-step">
-                    <h3>Step 1: Open Google Calendar Settings</h3>
-                    <p>
-                        Open Google Calendar and click the Settings (gear icon) at the top right corner.
-                        Then select Settings.
-                    </p>
-                </div>
-                <div class="import-step">
-                    <h3>Step 2: Create a New Calendar</h3>
-                    <p>
-                        Under the "Add calendar" section on the left, select "Create new calendar".
-                        Give your calendar a name and click Create calendar.
-                    </p>
-                </div>
-                <div class="import-step">
-                    <h3>Step 3: Import Your Timetable</h3>
-                    <p>
-                        Go back to Settings and select "Import &amp; export".
-                        Under Import, upload the downloaded <strong>ntu_calendar.ics</strong> file.
-                    </p>
-                </div>
-                <div class="import-step">
-                    <h3>Step 4: Select Your New Calendar</h3>
-                    <p>
-                        Choose the new calendar you created as the destination for your timetable,
-                        then click Import.
-                    </p>
-                </div>
-            </div>
-        </section>
+        <details>
+            <summary>What if the import is wrong - How do I fix it?</summary>
+            <p>If there are many mistakes in the calendar, you can delete the whole calendar in the Google Calendar settings. That way you do not have to manually delete individual events</p>
+        </details>
 
-        <footer>
-            <p>NTU Timetable Converter</p>
-        </footer>
-    </div>
+        <details>
+            <summary>Where do I find the Monday of Teaching Week 1?</summary>
+            <p>Refer to the NTU academic calendar for the respective year you are in</p>
+        </details>
+
+        <details>
+            <summary>Is the converter safe to use?</summary>
+            <p>Yes, this is a static html which runs locally on your browser.</p>
+        </details>
+    </section>
 </body>
 </html>

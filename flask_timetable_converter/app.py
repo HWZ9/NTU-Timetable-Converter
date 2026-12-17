@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, send_file
 from datetime import datetime
 
-from parser import combine_rows, fill_missing_info, convert_to_dict
+from parser import parser
 from ICS_Gen import generate_calendar_events
 from ICS_export import export_to_ics
 from pathlib import Path
@@ -19,14 +19,14 @@ def home():
         date_input = request.form["start_date"]
 
         # Convert the date into a Python date object
-        start_date = datetime.strptime(
-            date_input, "%Y-%m-%d"
-        ).date()
+        start_date = datetime.strptime(date_input, "%Y-%m-%d").date()
+        if start_date.weekday() != 0:
+            return "Week 1 start date must be a Monday. Go back and try again.", 400
 
-        # Process the timetable
-        rows = combine_rows(raw_data)
-        rows = fill_missing_info(rows)
-        classes = convert_to_dict(rows)
+            # Process the timetable
+        classes = parser(raw_data.splitlines())
+        if not classes:
+            return "No classes found. Go back and paste the whole timetable.", 400
 
         # Generate calendar events
         events = generate_calendar_events(classes, start_date)

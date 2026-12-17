@@ -1,384 +1,102 @@
-// NTU Timetable Converter
-// This file replaces the Python parser, calendar generator and ICS exporter.
-// Everything runs locally in the visitor's browser.
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-// ------------------------------
-// 1. Parse the copied NTU table
-// ------------------------------
+document.querySelector("form").addEventListener("submit", (event) => {
+    event.preventDefault();    // stop the page from reloading
+    document.getElementById("status").textContent = "";
 
-function combineRows(rawData) {
-    const lines = rawData.split(/\r?\n/);
-    const rows = [];
-    let currentRow = null;
+    const [year, month, day] = document.getElementById("start_date").value.split("-").map(Number);
+    if (new Date(Date.UTC(year, month - 1, day)).getUTCDay() !== 1) {
+        document.getElementById("status").textContent = ("Week 1 start date must be a Monday.");
+        return;
+    }
+
+    // Join wrapped venue lines onto the line above
+    const lines = [];
+    for (const line of document.getElementById("timetable").value.split(/\r?\n/)) {
+        if (line.startsWith("[") && lines.length) {
+            lines[lines.length - 1] += " " + line;
+        } else {
+            lines.push(line);
+        }
+    }
+
+    const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, "");
+    const events = [];
+    let course = null;
 
     for (const line of lines) {
-        const columns = line.split("\t");
+        const cells = line.split("\t").map((c) => c.trim());
+        const d = cells.findIndex((c) => DAYS.includes(c));    // position of the Day column
+        if (d === -1) continue;    // header or total line
 
-        // A new class row is identified by its class type in column 11.
-        if (
-            columns.length >= 15 &&
-            ["Tut", "Lab", "Lec/Stu", "Lec", "Sem"].includes((columns[10] || "").trim())
-        ) {
-            if (currentRow !== null) {
-                rows.push(currentRow);
-            }
+        // First row of a course has the course details; later rows reuse them
+        if (cells[d - 11]) {
+            course = { code: cells[d - 11], title: cells[d - 10], index: cells[d - 5] };
+        }
+        if (!course) continue;
 
-            currentRow = columns.slice();
-            while (currentRow.length < 17) {
-                currentRow.push("");
-            }
-        } else if (
-            currentRow !== null &&
-            (columns[0] || "").trim().startsWith("[")
-        ) {
-            // Continuation rows contain venue, teaching-week and exam details.
-            currentRow[14] += " " + (columns[0] || "").trim();
+        const [startText, endText] = cells[d + 1].split("to");
+        const venue = cells[d + 2];
 
-            if (columns.length > 1) {
-                currentRow[15] += " " + columns[1].trim();
-            }
-
-            if (columns.length > 2) {
-                currentRow[16] += " " + columns[2].trim();
+        // One event per teaching week
+        for (const part of cells[d + 3].replace("Teaching Wk", "").split(",")) {
+            const [first, last = first] = part.split("-").map(Number);
+            for (let week = first; week <= last; week++) {
+                const offset = (week - 1 + (week > 7 ? 1 : 0)) * 7 + DAYS.indexOf(cells[d]);
+                events.push({
+                    title: `${course.code} - ${course.title} (${cells[d - 2]})`,
+                    venue: venue,
+                    description: `Group: ${cells[d - 1]}, Index: ${course.index}`,
+                    // Singapore is UTC+8, so subtract 8 hours
+                    start: new Date(Date.UTC(year, month - 1, day + offset, startText.slice(0, 2) - 8, startText.slice(2))),
+                    end: new Date(Date.UTC(year, month - 1, day + offset, endText.slice(0, 2) - 8, endText.slice(2))),
+                });
             }
         }
-    }
 
-    if (currentRow !== null) {
-        rows.push(currentRow);
-    }
-
-    return rows;
-}
-
-function fillMissingInfo(rows) {
-    let previousCourseInfo = null;
-
-    for (const row of rows) {
-        if ((row[1] || "").trim()) {
-            previousCourseInfo = row.slice(1, 10);
-        } else {
-            if (previousCourseInfo === null) {
-                throw new Error(
-                    "The timetable appears to be missing course information at the beginning. Please copy the timetable again."
-                );
-            }
-
-            // Copy the previous course information into columns 2 to 10.
-            for (let i = 0; i < previousCourseInfo.length; i++) {
-                row[i + 1] = previousCourseInfo[i];
-            }
-        }
-    }
-
-    return rows;
-}
-
-function parseWeeks(weekText) {
-    const weeks = [];
-    const cleanedText = weekText.replace("Teaching Wk", "").trim();
-
-    if (!cleanedText) {
-        throw new Error("Could not find teaching weeks for one of the classes.");
-    }
-
-    const weekParts = cleanedText.split(",");
-
-    for (const rawPart of weekParts) {
-        const part = rawPart.trim();
-
-        if (part.includes("-")) {
-            const range = part.split("-");
-            if (range.length !== 2) {
-                throw new Error(`Invalid teaching-week range: "${part}".`);
-            }
-
-            const start = Number.parseInt(range[0].trim(), 10);
-            const end = Number.parseInt(range[1].trim(), 10);
-
-            if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start) {
-                throw new Error(`Invalid teaching-week range: "${part}".`);
-            }
-
-            for (let week = start; week <= end; week++) {
-                weeks.push(week);
-            }
-        } else {
-            const week = Number.parseInt(part, 10);
-
-            if (!Number.isInteger(week) || week < 1) {
-                throw new Error(`Invalid teaching week: "${part}".`);
-            }
-
-            weeks.push(week);
-        }
-    }
-
-    return weeks;
-}
-
-function parseTime(timeText) {
-    const parts = timeText.split("to");
-
-    if (parts.length !== 2) {
-        throw new Error(`Could not read class time: "${timeText}".`);
-    }
-
-    function formatTime(value) {
-        const digits = value.trim();
-
-        if (!/^\d{4}$/.test(digits)) {
-            throw new Error(`Invalid time value: "${value.trim()}". Expected a four-digit time such as 0830.`);
-        }
-
-        const hours = Number(digits.slice(0, 2));
-        const minutes = Number(digits.slice(2, 4));
-
-        if (hours > 23 || minutes > 59) {
-            throw new Error(`Invalid time value: "${digits}".`);
-        }
-
-        return `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
-    }
-
-    return [formatTime(parts[0]), formatTime(parts[1])];
-}
-
-function convertRowsToClasses(rows) {
-    const classes = [];
-
-    for (const row of rows) {
-        const [startTime, endTime] = parseTime((row[13] || "").trim());
-        const weeks = parseWeeks((row[15] || "").trim());
-
-        classes.push({
-            course_code: (row[1] || "").trim(),
-            course_title: (row[2] || "").trim(),
-            index: (row[7] || "").trim(),
-            class_type: (row[10] || "").trim(),
-            group: (row[11] || "").trim(),
-            day: (row[12] || "").trim(),
-            start_time: startTime,
-            end_time: endTime,
-            venue: (row[14] || "").trim(),
-            weeks: weeks,
-            exam: (row[16] || "").trim()
-        });
-    }
-
-    return classes;
-}
-
-function parseTimetable(rawData) {
-    const rows = combineRows(rawData);
-
-    if (rows.length === 0) {
-        throw new Error(
-            "No timetable classes were found. Please make sure you copied the timetable table, including its tab-separated columns."
-        );
-    }
-
-    fillMissingInfo(rows);
-    return convertRowsToClasses(rows);
-}
-
-// --------------------------------------
-// 2. Calculate the dates of each class
-// --------------------------------------
-
-function getClassDates(weekOneMonday, day, weeks) {
-    const dayNumbers = {
-        Mon: 0,
-        Tue: 1,
-        Wed: 2,
-        Thu: 3,
-        Fri: 4,
-        Sat: 5,
-        Sun: 6
-    };
-
-    if (!(day in dayNumbers)) {
-        throw new Error(`Unrecognised class day: "${day}".`);
-    }
-
-    // Use UTC date arithmetic so the result does not depend on the visitor's timezone.
-    const dates = [];
-    const [year, month, date] = weekOneMonday.split("-").map(Number);
-
-    for (const week of weeks) {
-        // Preserve the original Python rule: add one recess week for teaching weeks after Week 7.
-        const extraWeeks = week > 7 ? 1 : 0;
-        const daysToAdd = ((week - 1 + extraWeeks) * 7) + dayNumbers[day];
-
-        const classDate = new Date(Date.UTC(year, month - 1, date + daysToAdd));
-        dates.push(classDate.toISOString().slice(0, 10));
-    }
-
-    return dates;
-}
-
-function generateCalendarEvents(classes, weekOneMonday) {
-    const events = [];
-
-    for (const classInfo of classes) {
-        const classDates = getClassDates(
-            weekOneMonday,
-            classInfo.day,
-            classInfo.weeks
-        );
-
-        for (const classDate of classDates) {
+        // Exam, for example "28-Apr-2027 1700to1900 hrs"
+        const exam = (cells[d + 4] || "").match(/(\d+)-(\w{3})-(\d{4}) (\d{4})to(\d{4})/);
+        if (exam) {
+            const [, examDay, monthName, examYear, from, to] = exam;
+            const examMonth = "JanFebMarAprMayJunJulAugSepOctNovDec".indexOf(monthName) / 3;
             events.push({
-                title: `${classInfo.course_code} - ${classInfo.course_title} (${classInfo.class_type})`,
-                date: classDate,
-                start_time: classInfo.start_time,
-                end_time: classInfo.end_time,
-                venue: classInfo.venue,
-                description: `Group: ${classInfo.group}, Index: ${classInfo.index}`
+                title: `${course.code} - ${course.title} (Exam)`,
+                venue: "",
+                description: `Index: ${course.index}`,
+                start: new Date(Date.UTC(examYear, examMonth, examDay, from.slice(0, 2) - 8, from.slice(2))),
+                end: new Date(Date.UTC(examYear, examMonth, examDay, to.slice(0, 2) - 8, to.slice(2))),
             });
         }
     }
 
-    return events;
-}
+    if (events.length === 0) {
+        document.getElementById("status").textContent = ("No classes found. Paste the whole timetable.");
+        return;
+    }
 
-// --------------------------------
-// 3. Generate the ICS calendar file
-// --------------------------------
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//NTU Timetable Converter//EN", "CALSCALE:GREGORIAN"];
 
-function escapeIcsText(value) {
-    return String(value ?? "")
-        .replace(/\\/g, "\\\\")
-        .replace(/\r\n|\r|\n/g, "\\n")
-        .replace(/,/g, "\\,")
-        .replace(/;/g, "\\;");
-}
-
-function formatUtcIcsDate(date) {
-    return date.toISOString()
-        .replace(/[-:]/g, "")
-        .replace(/\.\d{3}Z$/, "Z");
-}
-
-function singaporeLocalTimeToUtc(dateString, timeString) {
-    const [year, month, day] = dateString.split("-").map(Number);
-    const [hours, minutes] = timeString.split(":").map(Number);
-
-    // Singapore is UTC+08:00. Convert the Singapore wall-clock time to UTC.
-    return new Date(Date.UTC(year, month - 1, day, hours - 8, minutes));
-}
-
-function createIcsContent(events) {
-    const lines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//NTU Timetable Converter//EN",
-        "CALSCALE:GREGORIAN"
-    ];
-
-    const timestamp = formatUtcIcsDate(new Date());
-
-    for (const event of events) {
-        const start = singaporeLocalTimeToUtc(event.date, event.start_time);
-        const end = singaporeLocalTimeToUtc(event.date, event.end_time);
-
-        const eventId = (
-            globalThis.crypto && typeof globalThis.crypto.randomUUID === "function"
-        )
-            ? globalThis.crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(16).slice(2)}@ntu-timetable-converter`;
-
-        lines.push(
+    for (const item of events) {
+        ics.push(
             "BEGIN:VEVENT",
-            `UID:${eventId}`,
-            `DTSTAMP:${timestamp}`,
-            `DTSTART:${formatUtcIcsDate(start)}`,
-            `DTEND:${formatUtcIcsDate(end)}`,
-            `SUMMARY:${escapeIcsText(event.title)}`,
-            `LOCATION:${escapeIcsText(event.venue)}`,
-            `DESCRIPTION:${escapeIcsText(event.description)}`,
+            `UID:${crypto.randomUUID()}`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART:${item.start.toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
+            `DTEND:${item.end.toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
+            // Put a backslash before \ ; and , (RFC 5545)
+            `SUMMARY:${item.title.replace(/[\\;,]/g, "\\$&")}`,
+            `LOCATION:${item.venue.replace(/[\\;,]/g, "\\$&")}`,
+            `DESCRIPTION:${item.description.replace(/[\\;,]/g, "\\$&")}`,
             "END:VEVENT"
         );
     }
+    ics.push("END:VCALENDAR");
 
-    lines.push("END:VCALENDAR");
-    return lines.join("\r\n") + "\r\n";
-}
-
-function downloadIcsFile(icsContent) {
-    const blob = new Blob([icsContent], {
-        type: "text/calendar;charset=utf-8"
-    });
-
-    const downloadUrl = URL.createObjectURL(blob);
+    // Download the file
     const link = document.createElement("a");
-
-    link.href = downloadUrl;
+    link.href = URL.createObjectURL(new Blob([ics.join("\r\n") + "\r\n"], { type: "text/calendar" }));
     link.download = "ntu_calendar.ics";
-    document.body.appendChild(link);
     link.click();
-    link.remove();
-
-    URL.revokeObjectURL(downloadUrl);
-}
-
-// ------------------------------
-// 4. Handle the website form
-// ------------------------------
-
-document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("timetable-form");
-    const timetableInput = document.getElementById("timetable");
-    const startDateInput = document.getElementById("start_date");
-    const statusMessage = document.getElementById("status-message");
-    const convertButton = document.getElementById("convert-button");
-
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        statusMessage.textContent = "";
-        statusMessage.className = "status-message";
-
-        const rawTimetable = timetableInput.value;
-        const weekOneMonday = startDateInput.value;
-
-        if (!rawTimetable.trim() || !weekOneMonday) {
-            statusMessage.textContent = "Please paste your timetable and select the Monday of Week 1.";
-            statusMessage.classList.add("error");
-            return;
-        }
-
-        // The selected date must be a Monday, as required by the original application.
-        const selectedDate = new Date(`${weekOneMonday}T00:00:00Z`);
-        if (selectedDate.getUTCDay() !== 1) {
-            statusMessage.textContent = "Please select a Monday for the Week 1 start date.";
-            statusMessage.classList.add("error");
-            return;
-        }
-
-        try {
-            convertButton.disabled = true;
-            convertButton.textContent = "Generating...";
-
-            const classes = parseTimetable(rawTimetable);
-            const events = generateCalendarEvents(classes, weekOneMonday);
-
-            if (events.length === 0) {
-                throw new Error("No calendar events could be generated from this timetable.");
-            }
-
-            const icsContent = createIcsContent(events);
-            downloadIcsFile(icsContent);
-
-            statusMessage.textContent =
-                `Success! Your calendar file has been generated with ${events.length} class events.`;
-            statusMessage.classList.add("success");
-        } catch (error) {
-            statusMessage.textContent = error.message || "Something went wrong while converting your timetable.";
-            statusMessage.classList.add("error");
-        } finally {
-            convertButton.disabled = false;
-            convertButton.textContent = "Convert to Calendar";
-        }
-    });
+    URL.revokeObjectURL(link.href);
+    document.getElementById("status").textContent = `Downloaded ${events.length} events.`;
 });
