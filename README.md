@@ -1,10 +1,13 @@
 # NTU Timetable Converter
 
 This personal project was made with the help of AI tools, including some parts of the parser, the calendar export, the JavaScript version, and the CSS file.
-I'll try to find some free time to learn JavaScipt and CSS so that i can rewrite the files my way. (ง ◉ _ ◉)ง
+
+I'll try to find some free time to learn JavaScript and CSS so that I can rewrite the files my way. (ง ◉ _ ◉)ง
 
 Turn your NTU Stars Timetable into calendar event in Google Calendar!
+
 **🔗 Live Web App:** **[Click here to convert your timetable!](https://hwz9.github.io/NTU-Timetable-Converter/)** (no installation required ☺️)
+
 ![Converted timetable shown in Google Calendar](readme_img/calendar_output.png)
 
 ## How to use
