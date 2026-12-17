@@ -8,7 +8,7 @@ Turn your NTU Stars Timetable into calendar event in Google Calendar!
 
 **🔗 Live Web App:** **[Click here to convert your timetable!](https://hwz9.github.io/NTU-Timetable-Converter/)** (no installation required ☺️)
 
-![Converted timetable shown in Google Calendar](readme_img/calendar_output.png)
+![Converted timetable shown in Google Calendar](readme_img/final_outcome.png)
 
 ## How to use
 
